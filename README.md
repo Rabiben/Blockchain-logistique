@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # ARYMAK – Supply Chain (SmartChain Lite)
 
 Application web de **gestion et traçabilité logistique** : clients, matières premières, stocks, livraisons, QR Code par lot et historique des opérations. La traçabilité par Blockchain (Solidity) sera ajoutée dans une deuxième étape.
@@ -46,3 +47,6 @@ Connexion (`/connexion`), Dashboard, Matières premières, Stocks, Clients, Livr
 
 ## Équipe
 Voir `documentation/README.md` pour la répartition des 6 membres et les règles Git.
+=======
+# Blockchain-logistique
+>>>>>>> 3aa8c50083bbd317174272be2343f4d989ff04e6
