@@ -1,0 +1,22 @@
+# Documentation
+
+## Répartition de l'équipe
+
+| Personne | Responsabilité | Fichiers principaux |
+|---|---|---|
+| 1 | Design, frontend React, intégration générale | `frontend/src/{layouts,components,pages/Dashboard.jsx,pages/Login.jsx,pages/Settings.jsx}`, `services/api.js` |
+| 2 | Gestion des clients | `frontend/src/pages/Clients.jsx`, `backend/clients/` |
+| 3 | Matières premières et stocks | `pages/RawMaterials.jsx`, `pages/Stocks.jsx`, `backend/stocks/` |
+| 4 | Livraisons | `pages/Deliveries.jsx`, `backend/deliveries/` |
+| 5 | QR Code et historique de traçabilité | `pages/QRCodePage.jsx`, `pages/Traceability.jsx`, `backend/tracking/` |
+| 6 | Blockchain et tests | `blockchain/` |
+
+## Règles Git simples
+1. Une branche par personne : `git checkout -b feature/clients`.
+2. Commits petits et clairs, `git pull` avant de pousser.
+3. Pull Request relue par la Personne 1 avant fusion dans `main`.
+4. Ne pas modifier les fichiers d'un autre membre sans le prévenir.
+
+## Brancher une page sur l'API
+1. Le backend expose `/api/<ressource>/` (voir `urls.py` de l'application).
+2. Dans la page, remplacer les données de `data/mockData.js` par `api.list('<ressource>')` (voir `services/api.js`).

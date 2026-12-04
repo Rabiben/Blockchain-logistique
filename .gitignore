@@ -1,0 +1,18 @@
+# Node / Frontend
+node_modules/
+frontend/dist/
+# Python / Backend
+__pycache__/
+*.pyc
+.venv/
+venv/
+backend/db.sqlite3
+.env
+# Blockchain
+blockchain/node_modules/
+blockchain/artifacts/
+blockchain/cache/
+# Éditeurs / système
+.vscode/
+.idea/
+.DS_Store
