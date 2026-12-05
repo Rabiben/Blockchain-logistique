@@ -28,9 +28,7 @@ class ClientViewSet(viewsets.ModelViewSet):
     queryset = Client.objects.all()
     serializer_class = ClientSerializer
     pagination_class = ClientPagination
-    # La connexion du frontend est fictive pour l'instant (pas encore d'authentification
-    # Django) : l'API reste ouverte. Quand l'authentification existera, remplacer par
-    # [IsAuthenticated].
+
     permission_classes = [AllowAny]
     filter_backends = [SearchFilter, OrderingFilter]
     search_fields = ["nom", "prenom", "entreprise", "telephone", "email", "adresse"]
