@@ -1,7 +1,10 @@
-"""Personne 2 : routes de l'application clients (préfixe /api/)."""
 from rest_framework.routers import DefaultRouter
 
+from .views import ClientViewSet
+
+app_name = "clients"
+
 router = DefaultRouter()
-# Exemple : router.register("clients", MonViewSet, basename="clients")
+router.register(r"clients", ClientViewSet, basename="client")
 
 urlpatterns = router.urls

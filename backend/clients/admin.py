@@ -1,1 +1,9 @@
-from django.contrib import admin  # noqa: F401
+from django.contrib import admin
+
+from .models import Client
+
+
+@admin.register(Client)
+class ClientAdmin(admin.ModelAdmin):
+    list_display = ("nom", "prenom", "entreprise", "telephone", "email")
+    search_fields = ("nom", "prenom", "entreprise", "email", "telephone")
