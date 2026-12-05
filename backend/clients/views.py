@@ -36,4 +36,3 @@ class ClientViewSet(viewsets.ModelViewSet):
     search_fields = ["nom", "prenom", "entreprise", "telephone", "email", "adresse"]
     ordering_fields = ["nom", "prenom", "entreprise", "email", "created_at"]
     ordering = ["nom", "prenom"]
-
