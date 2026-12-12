@@ -4,12 +4,12 @@
 
 | Personne | Responsabilité | Fichiers principaux |
 |---|---|---|
-| 1 | Design, frontend React, intégration générale | `frontend/src/{layouts,components,pages/Dashboard.jsx,pages/Login.jsx,pages/Settings.jsx}`, `services/api.js` |
-| 2 | Gestion des clients | `frontend/src/pages/Clients.jsx`, `backend/clients/` |
-| 3 | Matières premières et stocks | `pages/RawMaterials.jsx`, `pages/Stocks.jsx`, `backend/stocks/` |
-| 4 | Livraisons | `pages/Deliveries.jsx`, `backend/deliveries/` |
-| 5 | QR Code et historique de traçabilité | `pages/QRCodePage.jsx`, `pages/Traceability.jsx`, `backend/tracking/` |
-| 6 | Blockchain et tests | `blockchain/` |
+| 1 BENSADDIK rabi | Design, frontend React, intégration générale | `frontend/src/{layouts,components,pages/Dashboard.jsx,pages/Login.jsx,pages/Settings.jsx}`, `services/api.js` |
+| 2 AMECHRHAL aicha| Gestion des clients | `frontend/src/pages/Clients.jsx`, `backend/clients/` |
+| 3 BAHSAIN mohamed| Matières premières et stocks | `pages/RawMaterials.jsx`, `pages/Stocks.jsx`, `backend/stocks/` |
+| 4 JEBBOUR Yasmine | Livraisons | `pages/Deliveries.jsx`, `backend/deliveries/` |
+| 5 BOUDARJA khaoula| QR Code et historique de traçabilité | `pages/QRCodePage.jsx`, `pages/Traceability.jsx`, `backend/tracking/` |
+| 6 JANI amine | Blockchain et tests | `blockchain/` |
 
 ## Règles Git simples
 1. Une branche par personne : `git checkout -b feature/clients`.
