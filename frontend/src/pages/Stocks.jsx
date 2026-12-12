@@ -1,26 +1,93 @@
-// PERSONNE 3 : Gestion des stocks (quantités, entrées et sorties)
+import { useState, useEffect } from 'react'
+import { ArrowLeftRight } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import CrudPage from '../components/CrudPage.jsx'
 import StatusBadge from '../components/StatusBadge.jsx'
-import { stocks } from '../data/mockData.js'
+import StockCardOverview from '../components/StockCardOverview.jsx'
 
 const columns = [
-  { key: 'lot', label: 'Lot', render: (r) => `#${r.lot}` },
-  { key: 'matiere', label: 'Matière' },
-  { key: 'quantite', label: 'Quantité disponible', render: (r) => r.quantite.toLocaleString('fr-FR') },
+  { key: 'reference', label: 'Référence' },
+  { key: 'nom', label: 'Matière' },
+  { key: 'quantite', label: 'Stock Actuel', render: (r) => (
+    <span className="font-bold text-white">
+      {Number(r.quantite).toLocaleString('fr-FR')} {r.unite}
+    </span>
+  )},
   { key: 'entrepot', label: 'Entrepôt' },
-  { key: 'date', label: 'Dernier mouvement' },
-  // Le statut est calculé : stock bas si la quantité est sous le seuil
-  { key: 'statut', label: 'Statut', render: (r) => <StatusBadge>{r.quantite < r.seuil ? 'Stock bas' : 'OK'}</StatusBadge> },
-]
-const fields = [
-  { key: 'lot', label: 'Numéro de lot' },
-  { key: 'matiere', label: 'Matière' },
-  { key: 'quantite', label: 'Quantité', type: 'number' },
-  { key: 'seuil', label: "Seuil d'alerte", type: 'number' },
-  { key: 'entrepot', label: 'Entrepôt', options: ['Casablanca', 'Marrakech', 'Tanger', 'Agadir'] },
-  { key: 'date', label: 'Date', type: 'date' },
+  { key: 'seuil_alerte', label: 'Seuil' },
+  { key: 'statut', label: 'Statut', render: (r) => {
+    const q = Number(r.quantite)
+    const s = Number(r.seuil_alerte)
+    if (q <= 0) return <StatusBadge color="red">Rupture</StatusBadge>
+    if (q <= s) return <StatusBadge color="yellow">Critique</StatusBadge>
+    return <StatusBadge color="green">OK</StatusBadge>
+  }},
 ]
 
 export default function Stocks() {
-  return <CrudPage title="Gestion des stocks" subtitle="Consultez les quantités et gérez les entrées et sorties." addLabel="Entrée de stock" initialData={stocks} columns={columns} fields={fields} />
+  const [data, setData] = useState([])
+  const [stats, setStats] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    const loadAll = async () => {
+      try {
+        const [stocksRes, kpisRes] = await Promise.all([
+          fetch('/api/matieres-premieres/'),
+          fetch('/api/matieres-premieres/kpis/'),
+        ])
+        const stocksData = await stocksRes.json()
+        setData(stocksData.results || stocksData)
+
+        if (kpisRes.ok) {
+          setStats(await kpisRes.json())
+        }
+      } catch (err) {
+        console.error('Erreur de chargement des stocks:', err)
+      } finally {
+        setLoading(false)
+      }
+    }
+    loadAll()
+  }, [])
+
+  if (loading) return <div className="p-10 text-center text-white">Chargement de l'inventaire...</div>
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-white">Gestion de l'Inventaire</h1>
+          <p className="text-slate-400 text-sm">Surveillance en temps réel des quantités et alertes.</p>
+        </div>
+        <button
+          onClick={() => navigate('/mouvements-stock')}
+          className="btn-primary flex items-center gap-2"
+        >
+          <ArrowLeftRight size={18} />
+          Gérer les Entrées/Sorties
+        </button>
+      </div>
+
+      <StockCardOverview statsData={stats} />
+
+      <CrudPage
+        title="État des Stocks"
+        subtitle="Détail par emplacement et seuils de réapprovisionnement."
+        addLabel="Ajouter Article"
+        initialData={data}
+        columns={columns}
+        fields={[
+          { key: 'reference', label: 'Référence' },
+          { key: 'nom', label: 'Nom' },
+          { key: 'quantite', label: 'Quantité Initiale', type: 'number' },
+          { key: 'unite', label: 'Unité', options: ['kg', 'L', 'pièce', 'tonne'] },
+          { key: 'entrepot', label: 'Entrepôt', options: ['Casablanca', 'Tanger', 'Marrakech', 'Agadir'] },
+          { key: 'seuil_alerte', label: 'Seuil d\'Alerte', type: 'number' },
+        ]}
+        apiEndpoint="/api/matieres-premieres/"
+      />
+    </div>
+  )
 }

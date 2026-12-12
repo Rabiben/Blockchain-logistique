@@ -7,6 +7,7 @@ const links = [
   { to: '/', label: 'Dashboard', icon: Home },
   { to: '/matieres-premieres', label: 'Matières premières', icon: Package },
   { to: '/stocks', label: 'Stocks', icon: Boxes },
+  { to: '/mouvements-stock', label: 'Entrées/Sorties', icon: Truck },
   { to: '/clients', label: 'Clients', icon: Users },
   { to: '/livraisons', label: 'Livraisons', icon: Truck },
   { to: '/qr-code', label: 'QR Code', icon: ScanLine },

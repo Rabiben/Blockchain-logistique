@@ -108,7 +108,7 @@ export default function Clients() {
   }
 
   const readOnly = modal?.mode === 'view'
-  const colonnes = ['Client', 'Entreprise', 'Téléphone', 'Email', 'Adresse']
+  const colonnes = ['Client', 'Entreprise', 'Téléphone', 'Adresse']
 
   return (
     <>
@@ -134,14 +134,16 @@ export default function Clients() {
           </thead>
           <tbody>
             {clients.map((row) => (
-              <tr key={row.id} className="border-b border-ink-700/50 last:border-0 hover:bg-ink-700/30">
-                <td className="px-5 py-4 text-slate-200">{row.prenom} {row.nom}</td>
+              <tr key={row.id} className="group border-b border-ink-700/50 last:border-0 hover:bg-ink-700/30">
+                <td className="px-5 py-4 text-slate-200">
+                  <div className="font-medium text-white">{row.prenom} {row.nom}</div>
+                  <div className="text-xs text-slate-500">{row.email}</div>
+                </td>
                 <td className="px-5 py-4 text-slate-200">{row.entreprise || '—'}</td>
                 <td className="px-5 py-4 text-slate-200">{row.telephone}</td>
-                <td className="px-5 py-4 text-slate-200">{row.email}</td>
-                <td className="px-5 py-4 text-slate-200">{row.adresse || '—'}</td>
+                <td className="px-5 py-4 text-slate-200 max-w-[200px] truncate" title={row.adresse}>{row.adresse || '—'}</td>
                 <td className="px-5 py-4">
-                  <div className="flex justify-end gap-1">
+                  <div className="flex justify-end gap-1 opacity-0 transition-opacity group-hover:opacity-100">
                     <button className="rounded-lg p-2 text-slate-400 hover:bg-ink-600 hover:text-white" onClick={() => open('view', row)} aria-label="Consulter"><Eye size={17} /></button>
                     <button className="rounded-lg p-2 text-slate-400 hover:bg-ink-600 hover:text-brand-cyan" onClick={() => open('edit', row)} aria-label="Modifier"><Pencil size={17} /></button>
                     <button className="rounded-lg p-2 text-slate-400 hover:bg-ink-600 hover:text-brand-red" onClick={() => remove(row)} aria-label="Supprimer"><Trash2 size={17} /></button>

@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # ARYMAK – Supply Chain (SmartChain Lite)
 
 Application web de **gestion et traçabilité logistique** : clients, matières premières, stocks, livraisons, QR Code par lot et historique des opérations. La traçabilité par Blockchain (Solidity) sera ajoutée dans une deuxième étape.
@@ -41,12 +40,10 @@ python manage.py migrate
 python manage.py runserver
 ```
 Tester : http://127.0.0.1:8000/api/health/
+Tests backend : `python manage.py test`
 
 ## Pages du frontend
-Connexion (`/connexion`), Dashboard, Matières premières, Stocks, Clients, Livraisons, QR Code, Traçabilité, Notifications, Paramètres.
+Connexion (`/connexion`), Dashboard, Matières premières, Stocks, Clients, Livraisons (`/livraisons`, `/livraisons/nouvelle`, `/livraisons/:id`, `/livraisons/:id/edit`), QR Code, Traçabilité, Notifications, Paramètres.
 
 ## Équipe
 Voir `documentation/README.md` pour la répartition des 6 membres et les règles Git.
-=======
-# Blockchain-logistique
->>>>>>> 3aa8c50083bbd317174272be2343f4d989ff04e6

@@ -1,26 +1,69 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Plus, Pencil, Trash2, Eye, X } from 'lucide-react'
 import PageHeader from './PageHeader.jsx'
 
 // Page de gestion réutilisable : tableau + boutons Ajouter / Consulter / Modifier / Supprimer.
 // Chaque membre l'utilise en lui donnant ses colonnes (columns) et ses champs de formulaire (fields).
-// Les données restent en mémoire (useState) tant que le backend n'est pas branché.
-export default function CrudPage({ title, subtitle, addLabel, initialData, columns, fields }) {
+export default function CrudPage({ title, subtitle, addLabel, initialData, columns, fields, apiEndpoint }) {
   const [rows, setRows] = useState(initialData)
   const [modal, setModal] = useState(null) // { mode: 'add' | 'edit' | 'view', row }
   const [form, setForm] = useState({})
 
-  const open = (mode, row = {}) => { setForm(row); setModal({ mode, row }) }
+  // Important: mettre à jour les lignes quand les données initiales changent (après chargement API)
+  useEffect(() => {
+    setRows(initialData)
+  }, [initialData])
+
+  const open = (mode, row = {}) => { setError(null); setForm(row); setModal({ mode, row }) }
   const close = () => setModal(null)
 
-  const save = (e) => {
+  const save = async (e) => {
     e.preventDefault()
-    if (modal.mode === 'add') setRows([...rows, { ...form, id: Date.now() }])
-    else setRows(rows.map((r) => (r.id === form.id ? form : r)))
-    close()
+    setError(null)
+    if (!apiEndpoint) {
+      if (modal.mode === 'add') setRows([...rows, { ...form, id: Date.now() }])
+      else setRows(rows.map((r) => (r.id === form.id ? form : r)))
+      close()
+    } else {
+      const isAdd = modal.mode === 'add'
+      const url = isAdd ? apiEndpoint : `${apiEndpoint}${form.id}/`
+      const method = isAdd ? 'POST' : 'PUT'
+
+      try {
+        const response = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(form)
+        })
+
+        const data = await response.json()
+
+        if (response.ok) {
+          if (isAdd) setRows([...rows, data])
+          else setRows(rows.map((r) => (r.id === data.id ? data : r)))
+          close()
+        } else {
+          // Gérer les erreurs de validation de DRF
+          const errorMsg = typeof data === 'object'
+            ? Object.entries(data).map(([k, v]) => `${k}: ${v}`).join(' | ')
+            : 'Une erreur est survenue.'
+          setError(errorMsg)
+        }
+      } catch (err) {
+        setError("Erreur de connexion au serveur.")
+        console.error(err)
+      }
+    }
   }
-  const remove = (row) => {
-    if (window.confirm('Supprimer cet élément ?')) setRows(rows.filter((r) => r.id !== row.id))
+
+  const [error, setError] = useState(null)
+  const remove = async (row) => {
+    if (window.confirm('Supprimer cet élément ?')) {
+      if (apiEndpoint) {
+        await fetch(`${apiEndpoint}${row.id}/`, { method: 'DELETE' })
+      }
+      setRows(rows.filter((r) => r.id !== row.id))
+    }
   }
 
   const readOnly = modal?.mode === 'view'
@@ -31,8 +74,14 @@ export default function CrudPage({ title, subtitle, addLabel, initialData, colum
         <button className="btn-primary" onClick={() => open('add')}><Plus size={18} /> {addLabel}</button>
       </PageHeader>
 
+      {error && (
+        <div className="mb-4 rounded bg-red-500/20 p-3 text-sm text-red-400 border border-red-500/50">
+          {error}
+        </div>
+      )}
+
       <div className="panel overflow-x-auto">
-        <table className="w-full min-w-[640px] text-left text-sm">
+        <table className="w-full min-w-[800px] text-left text-sm">
           <thead>
             <tr className="border-b border-ink-700 text-xs text-slate-400">
               {columns.map((c) => <th key={c.key} className="px-5 py-4 font-medium">{c.label}</th>)}
@@ -70,14 +119,25 @@ export default function CrudPage({ title, subtitle, addLabel, initialData, colum
               </h2>
               <button type="button" onClick={close} className="text-slate-400 hover:text-white" aria-label="Fermer"><X size={20} /></button>
             </div>
+
+            {error && (
+              <div className="mb-4 rounded bg-red-500/20 p-3 text-sm text-red-400 border border-red-500/50">
+                {error}
+              </div>
+            )}
+
             <div className="grid gap-4 sm:grid-cols-2">
               {fields.map((f) => (
                 <div key={f.key}>
                   <label className="label" htmlFor={f.key}>{f.label}</label>
-                  {f.options ? (
+                  {f.type === 'select' ? (
                     <select id={f.key} className="input" disabled={readOnly} value={form[f.key] ?? ''} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}>
                       <option value="">Choisir…</option>
-                      {f.options.map((o) => <option key={o}>{o}</option>)}
+                      {f.labels && f.labels.length > 0 ? (
+                        f.labels.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)
+                      ) : (
+                        f.options.map((o) => <option key={o} value={o}>{o}</option>)
+                      )}
                     </select>
                   ) : (
                     <input id={f.key} className="input" required type={f.type || 'text'} disabled={readOnly} value={form[f.key] ?? ''}

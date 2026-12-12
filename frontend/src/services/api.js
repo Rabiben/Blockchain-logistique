@@ -16,4 +16,8 @@ export const api = {
   create: (resource, data) => request(`/${resource}/`, { method: 'POST', body: JSON.stringify(data) }),
   update: (resource, id, data) => request(`/${resource}/${id}/`, { method: 'PUT', body: JSON.stringify(data) }),
   remove: (resource, id) => request(`/${resource}/${id}/`, { method: 'DELETE' }),
+
+  // Traçabilité (Personne 5) : endpoints Django spécifiques, hors CRUD.
+  operationsParLot: (lot) => request(`/operations-par-lot/?lot=${encodeURIComponent(lot)}`),
+  verifyProof: (hash) => request(`/verifier-preuve/?hash=${encodeURIComponent(hash)}`),
 }

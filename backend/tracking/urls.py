@@ -1,7 +1,16 @@
-"""Personne 5 : routes de l'application tracking (préfixe /api/)."""
+from django.urls import path
 from rest_framework.routers import DefaultRouter
+from .views import QRCodeViewSet
+
+app_name = "tracking"
 
 router = DefaultRouter()
-# Exemple : router.register("tracking", MonViewSet, basename="tracking")
+router.register("qr-codes", QRCodeViewSet, basename="qr-code")
 
 urlpatterns = router.urls
+
+# Endpoints supplémentaires pour la traçabilité
+urlpatterns += [
+    path('operations-par-lot/', QRCodeViewSet.as_view({'get': 'operations_par_lot'}), name='operations-par-lot'),
+    path('verifier-preuve/', QRCodeViewSet.as_view({'get': 'verifier_preuve'}), name='verifier-preuve'),
+]
