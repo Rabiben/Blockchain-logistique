@@ -1,7 +1,8 @@
-"""Personne 5 : routes de l'application tracking (préfixe /api/)."""
 from rest_framework.routers import DefaultRouter
+from .views import QRCodeViewSet, ScanHistoryViewSet
 
 router = DefaultRouter()
-# Exemple : router.register("tracking", MonViewSet, basename="tracking")
+router.register("qr-codes", QRCodeViewSet, basename="qr-code")
+router.register("scan-history", ScanHistoryViewSet, basename="scan-history")
 
 urlpatterns = router.urls
