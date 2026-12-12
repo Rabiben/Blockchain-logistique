@@ -1,53 +1,156 @@
-// PERSONNE 5 : QR Code des lots
-// Aperçu visuel fictif. Le vrai QR Code sera généré par Django (bibliothèque qrcode) via l'API.
-import { useState } from 'react'
-import { Download } from 'lucide-react'
-import PageHeader from '../components/PageHeader.jsx'
-import { stocks } from '../data/mockData.js'
-
-// Génère une grille pseudo-aléatoire stable à partir du texte du lot (juste pour la démo)
-function fakeGrid(text, n = 21) {
-  let seed = [...text].reduce((a, c) => a + c.charCodeAt(0), 7)
-  const cells = []
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-    seed = (seed * 9301 + 49297) % 233280
-    const finder = (x < 7 && y < 7) || (x >= n - 7 && y < 7) || (x < 7 && y >= n - 7)
-    const edge = (v) => v === 0 || v === 6
-    const inFinder = (fx, fy) => edge(fx) || edge(fy) || (fx >= 2 && fx <= 4 && fy >= 2 && fy <= 4)
-    let on = seed / 233280 > 0.5
-    if (finder) {
-      const fx = x % (n - 7) < 7 && x >= n - 7 ? x - (n - 7) : x
-      const fy = y >= n - 7 ? y - (n - 7) : y
-      on = inFinder(fx, fy)
-    }
-    if (on) cells.push([x, y])
-  }
-  return cells
-}
+import { useState, useEffect } from 'react';
+import { RefreshCw, Trash2, PlusCircle, ScanLine } from 'lucide-react';
+import { api } from '../services/api.js';
+import PageHeader from '../components/PageHeader.jsx';
 
 export default function QRCodePage() {
-  const [lot, setLot] = useState(stocks[0].lot)
-  const url = `https://arymak.ma/lot/${lot}`
+  const [qrCodes, setQRCodes] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [msg, setMsg] = useState('');
+
+  const loadData = async () => {
+    setLoading(true);
+    try {
+      const data = await api.list('qr-codes');
+      const list = Array.isArray(data) ? data : data.results || [];
+      setQRCodes(list);
+    } catch (err) {
+      console.error("Erreur de chargement des QR Codes:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const handleSync = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch('/api/qr-codes/sync_from_stock/');
+      const data = await res.json();
+      await loadData();
+      setMsg(`${data.created || 0} nouveaux codes créés !`);
+      setTimeout(() => setMsg(''), 3000);
+    } catch (err) {
+      alert('Erreur de connexion au serveur');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleAutoGenerate = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch('/api/qr-codes/auto-generate/', { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Erreur lors de la génération');
+      await loadData();
+      setMsg(`${data.created} QR Codes générés (${data.skipped} déjà existants) !`);
+      setTimeout(() => setMsg(''), 3000);
+    } catch (err) {
+      alert(`Erreur : ${err.message}`);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleScan = async (id) => {
+    try {
+      await fetch(`/api/qr-codes/${id}/register_scan/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ source: 'Page QR Code' }),
+      });
+      await loadData();
+      setMsg('Scan enregistré !');
+      setTimeout(() => setMsg(''), 3000);
+    } catch (err) {
+      alert('Erreur lors du scan');
+    }
+  };
+
+  const handleDelete = async (id) => {
+    if (!window.confirm('Êtes-vous sûr de vouloir supprimer ce QR Code ?')) return;
+
+    try {
+      await api.remove('qr-codes', id);
+      await loadData();
+      setMsg('QR Code supprimé avec succès !');
+      setTimeout(() => setMsg(''), 3000);
+    } catch (err) {
+      alert('Erreur lors de la suppression du QR Code');
+    }
+  };
+
   return (
-    <>
-      <PageHeader title="QR Code" subtitle="Générez un QR Code pour chaque lot." />
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div className="panel p-6">
-          <label className="label" htmlFor="lot">Lot</label>
-          <select id="lot" className="input" value={lot} onChange={(e) => setLot(e.target.value)}>
-            {stocks.map((s) => <option key={s.id} value={s.lot}>#{s.lot} – {s.matiere}</option>)}
-          </select>
-          <p className="mt-4 break-all text-sm text-slate-400">Contenu du code : <span className="text-brand-cyan">{url}</span></p>
+    <div className="p-6">
+      <PageHeader title="Gestion des QR Codes" subtitle="Générer et gérer les codes de traçabilité des lots." />
+
+      <div className="mb-6">
+        <button
+          onClick={handleSync}
+          disabled={loading}
+          className="btn-primary flex items-center gap-2"
+        >
+          <RefreshCw size={18} className={loading ? 'animate-spin' : ''} />
+          {loading ? 'Synchronisation...' : 'Scanner le Stock'}
+        </button>
+        <button
+          onClick={handleAutoGenerate}
+          disabled={loading}
+          className="btn-primary flex items-center gap-2 mt-3"
+        >
+          <PlusCircle size={18} />
+          {loading ? 'Génération...' : 'Générer Automatiquement'}
+        </button>
+      </div>
+
+      {msg && (
+        <div className="mb-6 p-3 bg-green-500/20 text-green-400 rounded border border-green-500/50">
+          {msg}
         </div>
-        <div className="panel flex flex-col items-center p-6">
-          <div className="rounded-xl bg-white p-4">
-            <svg width="210" height="210" viewBox="0 0 21 21" shapeRendering="crispEdges" role="img" aria-label={`QR Code du lot ${lot}`}>
-              {fakeGrid(lot).map(([x, y]) => <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill="#050b1c" />)}
-            </svg>
-          </div>
-          <button className="btn-primary mt-5"><Download size={18} /> Télécharger</button>
+      )}
+
+      <div className="panel p-4">
+        <h3 className="font-bold text-white mb-4 border-b border-slate-700 pb-2">
+          Lots détectés ({qrCodes.length})
+        </h3>
+        <div className="space-y-4">
+          {qrCodes.map((qc) => (
+            <div
+              key={qc.id}
+              className="p-4 rounded border border-slate-700 bg-slate-800/50"
+            >
+              <div className="font-bold text-white">Lot: {qc.lot}</div>
+              <div className="text-sm text-slate-400">Matière: {qc.matiere_nom || 'Inconnue'}</div>
+              <div className="text-sm text-slate-400">Scans : {qc.nb_scans}</div>
+              {qc.image_url && (
+                <img
+                  src={qc.image_url}
+                  alt={`QR Code ${qc.lot}`}
+                  width={120}
+                  height={120}
+                  className="mt-3 rounded bg-white p-1"
+                />
+              )}
+              <button
+                onClick={() => handleScan(qc.id)}
+                className="mt-2 btn-primary flex items-center gap-2"
+              >
+                <ScanLine size={16} /> Enregistrer un scan
+              </button>
+              <button
+                onClick={() => handleDelete(qc.id)}
+                className="mt-2 btn-danger flex items-center gap-2"
+              >
+                <Trash2 size={16} /> Supprimer
+              </button>
+            </div>
+          ))}
         </div>
       </div>
-    </>
-  )
+    </div>
+  );
 }
