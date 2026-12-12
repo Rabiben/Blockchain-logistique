@@ -58,7 +58,6 @@ export async function listerMatieres() {
   const data = await res.json()
   return data.results || data
 }
-
 // Clients (pour le formulaire de livraison) : on réutilise l'API de l'équipe Clients
 export async function listerClients() {
   const res = await fetch('/api/clients/?page_size=100')

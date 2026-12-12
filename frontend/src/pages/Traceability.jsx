@@ -116,33 +116,32 @@ export default function Traceability() {
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead>
               <tr className="border-b border-ink-700 text-xs text-slate-400">
-                {['Date', 'Opération', 'Lot', 'Acteur', 'Empreinte', 'Scans'].map((h) => (
-                  <th key={h} className="px-5 py-4 font-medium">{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {loading ? (
-                <tr><td colSpan={6} className="px-5 py-4 text-slate-400">Chargement…</td></tr>
-              ) : rows.length ? (
-                rows.map((h) => (
-                  <tr key={h.id} className="border-b border-ink-700/50 last:border-0 hover:bg-ink-700/30">
-                    <td className="px-5 py-4">{h.date}</td>
-                    <td className="px-5 py-4 text-white">{h.operation}</td>
-                    <td className="px-5 py-4">#{h.lot}</td>
-                    <td className="px-5 py-4">{h.acteur}</td>
-                    <td className="px-5 py-4 font-mono text-xs text-brand-cyan">{h.hash}</td>
-                    <td className="px-5 py-4">{h.nb_scans}</td>
-                  </tr>
-                ))
-              ) : (
-                <tr><td colSpan={6} className="px-5 py-4 text-slate-400">Aucune opération enregistrée.</td></tr>
-              )}
-            </tbody>
+              {['Date', 'Opération', 'Lot', 'Acteur', 'Empreinte', 'Scans'].map((h) => (
+                <th key={h} className="px-5 py-4 font-medium">{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {loading ? (
+              <tr><td colSpan={6} className="px-5 py-4 text-slate-400">Chargement…</td></tr>
+            ) : rows.length ? (
+              rows.map((h) => (
+                <tr key={h.id} className="border-b border-ink-700/50 last:border-0 hover:bg-ink-700/30">
+                  <td className="px-5 py-4">{h.date}</td>
+                  <td className="px-5 py-4 text-white">{h.operation}</td>
+                  <td className="px-5 py-4">#{h.lot}</td>
+                  <td className="px-5 py-4">{h.acteur}</td>
+                  <td className="px-5 py-4 font-mono text-xs text-brand-cyan">{h.hash}</td>
+                  <td className="px-5 py-4">{h.nb_scans}</td>
+                </tr>
+              ))
+            ) : (
+              <tr><td colSpan={6} className="px-5 py-4 text-slate-400">Aucune opération enregistrée.</td></tr>
+            )}
+          </tbody>
           </table>
         </div>
       )}
-
       {/* Vérification de preuve d'intégrité */}
       <div className="panel p-6 mt-4">
         <h3 className="text-sm font-semibold text-slate-300 mb-4">Vérifier la preuve d'intégrité</h3>

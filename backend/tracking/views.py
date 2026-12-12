@@ -50,7 +50,8 @@ class QRCodeViewSet(viewsets.ModelViewSet):
         created_count = 0
         for item in lots_stock:
             lot_number = item['lot']
-            if not lot_number: continue
+            if not lot_number:
+                continue
 
             # Vérifier si déjà existant
             if not QRCode.objects.filter(lot=lot_number).exists():
@@ -174,3 +175,9 @@ class QRCodeViewSet(viewsets.ModelViewSet):
             })
 
         return Response({'existe': False, 'opId': 0, 'lot': '', 'timestamp': '', 'acteur': ''})
+
+
+class ScanHistoryViewSet(viewsets.ReadOnlyModelViewSet):
+    """Liste des scans (lecture seule)."""
+    queryset = ScanHistory.objects.all().select_related('qr_code__matiere_premiere')
+    serializer_class = ScanHistorySerializer

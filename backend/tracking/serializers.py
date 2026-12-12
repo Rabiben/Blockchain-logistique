@@ -1,3 +1,4 @@
+import hashlib
 from rest_framework import serializers
 from .models import QRCode, ScanHistory, Notification
 
@@ -19,9 +20,17 @@ class QRCodeSerializer(serializers.ModelSerializer):
 
 
 class ScanHistorySerializer(serializers.ModelSerializer):
+    lot = serializers.CharField(source='qr_code.lot', read_only=True)
+    matiere_nom = serializers.CharField(source='qr_code.matiere_premiere.nom', read_only=True)
+    empreinte = serializers.SerializerMethodField()
+
     class Meta:
         model = ScanHistory
-        fields = '__all__'
+        fields = ['id', 'qr_code', 'lot', 'matiere_nom', 'timestamp', 'source_page', 'empreinte']
+
+    def get_empreinte(self, obj):
+        brut = f"{obj.qr_code.lot}|{obj.timestamp.isoformat()}|{obj.id}"
+        return "0x" + hashlib.sha256(brut.encode()).hexdigest()[:12] + "…"
 
 
 class NotificationSerializer(serializers.ModelSerializer):

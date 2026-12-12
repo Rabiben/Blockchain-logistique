@@ -1,11 +1,12 @@
 from django.urls import path
 from rest_framework.routers import DefaultRouter
-from .views import QRCodeViewSet
+from .views import QRCodeViewSet, ScanHistoryViewSet
 
 app_name = "tracking"
 
 router = DefaultRouter()
 router.register("qr-codes", QRCodeViewSet, basename="qr-code")
+router.register("scan-history", ScanHistoryViewSet, basename="scan-history")
 
 urlpatterns = router.urls
 
