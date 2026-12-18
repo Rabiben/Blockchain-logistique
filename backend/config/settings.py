@@ -23,6 +23,7 @@ INSTALLED_APPS = [
     "stocks",       # Personne 3
     "deliveries",   # Personne 4
     "tracking",     # Personne 5
+    "blockchain",   # Personne 6 - Blockchain integration
 ]
 
 MIDDLEWARE = [
